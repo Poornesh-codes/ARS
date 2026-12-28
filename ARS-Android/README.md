@@ -10,9 +10,21 @@ Offline native Android application built with **Kotlin**, **Jetpack Compose**, *
 - **History**: Persistent list of recorded sessions with timestamps, dominant activity, total windows, per-session breakdown dialog, and delete support.
 - **About**: Project overview, UCI HAR dataset details, model evaluation benchmarks, sensor compatibility notes, and tech stack.
 
+## Model & Parity Verification
+
+- **Model**: `app/src/main/assets/cnn_normalized.tflite` (`[1, 128, 9]` → `[1, 6]`, `220,796` bytes) converted from `models/cnn_normalized.keras`.
+- **UCI HAR Test Accuracy**: **92.57%** across all 2,947 official test windows (`max_abs_err = 2.05e-8` vs. Keras on 6-class reference samples).
+- **Preprocessing Parity**: `UciHarPreprocessorTest` verified `max_abs_err = 0.0`, `mean_abs_err = 0.0` across 6,912 elements (`6 × 128 × 9`) against the Python normalization pipeline.
+
+## Real-World Phone Testing Notes
+
+- UCI HAR was recorded with a **waist-mounted** smartphone where `+X` points vertically (`total_acc_x ≈ +1 g` when upright).
+- Holding the phone in portrait (`+Y ≈ +1 g`) or flat (`+Z ≈ +1 g`) sets `total_acc_x ≈ 0 g`, which matches `LAYING` in the UCI HAR training distribution.
+- For baseline validation on a physical device, orient the phone horizontally against the waist (`Acc X ≈ +9.8 m/s²` on the Live tab).
+
 ## Project Structure
 
-- `app/src/main/assets/cnn_normalized.tflite` — Converted 1D CNN (`[1, 128, 9]` → `[1, 6]`, 220 KB)
+- `app/src/main/assets/cnn_normalized.tflite` — Converted 1D CNN (`[1, 128, 9]` → `[1, 6]`)
 - `app/src/main/java/com/ars/activityrecognition/ml/UciHarPreprocessor.kt` — Exact UCI HAR preprocessing & z-score normalization
 - `app/src/main/java/com/ars/activityrecognition/ml/HarClassifier.kt` — Offline TFLite interpreter wrapper
 - `app/src/main/java/com/ars/activityrecognition/sensor/SensorCollector.kt` — 50 Hz `SensorManager` collector
@@ -22,6 +34,6 @@ Offline native Android application built with **Kotlin**, **Jetpack Compose**, *
 ## Build & Install
 
 ```bash
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```

@@ -43,12 +43,23 @@ These are the results recorded in the notebook outputs. Re-running the experimen
 ## Repository contents
 
 - `Explore_data.ipynb`: exploratory notebook.
-- `notebooks/ARS_Cleaned_Analysis_and_Conclusions (1).ipynb`: main experiment notebook.
+- `notebooks/ARS_Cleaned_Analysis_and_Conclusions (2).ipynb`: main experiment notebook.
+- `models/`: exported `cnn_normalized.keras`, `cnn_raw.keras`, and `random_forest_561.joblib`.
+- `ARS-Android/`: native Kotlin + Jetpack Compose Android application using TensorFlow Lite (`cnn_normalized.tflite`), `SensorManager` (50 Hz), and Room persistence.
 - `reports/eda_report.md`: exploratory data analysis report.
 - `reports/random_forest.md`: Random Forest experiment report.
-- `docs/LLD.md`: low-level design.
+- `reports/finalReport.md`: final ML experiment report.
 
-The Random Forest and CNN models are trained in notebook memory. The current repository does not contain exported, reusable model files. The `src/` and `models/` directories are placeholders.
+## Android Application (`ARS-Android`)
+
+The repository includes an offline Android app powered by `cnn_normalized.tflite` (converted from `models/cnn_normalized.keras`, verified at **92.57%** on the 2,947-sample UCI HAR test set with `2.05e-8` max abs diff vs. Keras and `0.0` preprocessing error vs. Python).
+
+### Real-World Sensor Compatibility Note
+
+- **Units & Gravity Separation**: Android `TYPE_ACCELEROMETER` (`m/s²`) is converted to `g` (`÷ 9.80665`), and `body_acc` is separated via `TYPE_LINEAR_ACCELERATION` or a `0.3 Hz` low-pass IIR filter at `50 Hz`.
+- **Orientation Constraint**: UCI HAR was recorded with a **waist-mounted** phone where `+X` points vertically (`+1 g`). In arbitrary handheld portrait (`+Y = 1 g`) or flat (`+Z = 1 g`) orientations, `total_acc_x ≈ 0 g` matches the `LAYING` class in UCI HAR. For accurate baseline testing on a phone, wear/hold it in the waist-mounted orientation (`Acc X ≈ +9.8 m/s²`).
+
+See [`ARS-Android/README.md`](ARS-Android/README.md) and [`ARS-Android/MODEL_INTEGRATION.md`](ARS-Android/MODEL_INTEGRATION.md) for build and integration details.
 
 ## Run the project
 
@@ -87,9 +98,8 @@ Run the main notebook from top to bottom.
 
 ## Current limitations and next steps
 
-- Trained models are not yet exported as reusable model files.
-- The project is notebook-based; it does not currently include a deployed application or real-time smartphone integration.
-- Further work can investigate model tuning, class-specific errors (particularly Sitting vs Standing), model export, and a prediction interface for new sensor windows.
+- **Orientation sensitivity**: The UCI HAR CNN depends on waist-mounted `+X` gravity alignment; pocket and handheld orientations require collecting labeled real-world data and fine-tuning or training an orientation-invariant model.
+- **Class similarity**: Stationary classes (`Sitting` vs `Standing`) and dynamic stair transitions remain the hardest to separate without placement consistency.
 
 ## References
 
